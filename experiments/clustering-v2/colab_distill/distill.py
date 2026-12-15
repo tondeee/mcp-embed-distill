@@ -101,7 +101,7 @@ steps_per_epoch = len(train) // (MB * ACC)
 total = int(steps_per_epoch * EPOCHS)
 sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=LR, total_steps=total, pct_start=0.05, anneal_strategy="cos")
 scaler = torch.amp.GradScaler(enabled=not use_bf16)
-eval_every = max(1, steps_per_epoch // 4)
+eval_every = max(1, steps_per_epoch // 2)  # half epoch, as in the run (distill.log: EVAL at 389, 778)
 best, step, t0 = -1.0, 0, time.time()
 if os.path.exists(os.path.join(LAST, "state.json")):   # resume after a disconnect
     from peft import set_peft_model_state_dict
