@@ -3,7 +3,7 @@
 same instruction, max_len and pooling as the distilled student (colab distill.py). Only test-split rows
 (the student never trained on them) plus every eval-triplet row.
 
-Input : raw.jsonl from ai-app-tracker/outputs/colab_distill.zip (rows aligned with clustering-v2/cache)
+Input : raw.jsonl from the catalog snapshot export (not included) (rows aligned with clustering-v2/cache)
 Output: cache/emb_base_c_test.npz  (idx, emb float16), resumable via cache/emb_base_c_test.partial.npz
 """
 import json, os, sys, time

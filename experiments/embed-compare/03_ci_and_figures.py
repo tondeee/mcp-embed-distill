@@ -26,11 +26,11 @@ CACHE = HERE / "cache"
 FIG = ROOT / "figures/embed-compare"
 FIG.mkdir(parents=True, exist_ok=True)
 NAMES = ["A", "C_base", "S", "Student"]
-LABEL = {"A": "A: назва + опис", "C_base": "C: повний документ,\nбез навчання", "S": "S: резюме LLM", "Student": "Учень: повний\nдокумент + LoRA"}
+LABEL = {"A": "A: назва й опис", "C_base": "C: документ\nз інструментами", "S": "S: LLM-резюме", "Student": "Учень"}
 SEEDS, BOOT = (42, 43, 44, 45, 46), 2000
 BLUE, GREY, INK, INK2 = "#257de0", "#c9c9c9", "#1f1f1f", "#6b6b6b"
 CAT_COLORS = ["#257de0", "#f47230", "#00b894"]  # first three categorical slots: validated all-pairs
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK,
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "axes.edgecolor": INK2, "axes.labelcolor": INK,
                      "xtick.color": INK2, "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False})
 
 res = json.load(open(HERE / "results.json"))
@@ -68,15 +68,15 @@ print(json.dumps(res["ci_pair_f1_k100"], indent=1))
 panels = [("Точність на трійках", lambda n: (res["similarity"][n]["triplet_acc"], res["similarity"][n]["triplet_acc_ci95"])),
           ("ROC-AUC на парах", lambda n: (res["similarity"][n]["pair_roc_auc"], res["similarity"][n]["pair_roc_auc_ci95"])),
           ("F1 кластерів на парах, k = 100", lambda n: (res["clustering"][f"{n}_k100"]["pair_f1"][0], ci[n]))]
-fig, axes = plt.subplots(1, 3, figsize=(10, 3.1), sharey=True)
+fig, axes = plt.subplots(1, 3, figsize=(10, 3.4), sharey=True)
 y = np.arange(len(NAMES))[::-1]
 for ax, (title, get) in zip(axes, panels):
     for yi, n in zip(y, NAMES):
         v, (lo, hi) = get(n)
         ax.plot([lo, hi], [yi, yi], color=BLUE, lw=2, solid_capstyle="round")
         ax.plot(v, yi, "o", ms=8, color=BLUE, mec="white", mew=2)
-        ax.text(hi + 0.006, yi, f"{v:.3f}".replace(".", ","), va="center", color=INK, fontsize=8)
-    ax.set_title(title, color=INK, fontsize=9, loc="left")
+        ax.text(hi + 0.006, yi, f"{v:.3f}".replace(".", ","), va="center", color=INK, fontsize=10)
+    ax.set_title(title, color=INK, fontsize=11, loc="left")
     ax.grid(axis="x", color="#ececec", lw=0.8)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
@@ -99,8 +99,8 @@ top3 = [c for c, _ in sorted(((c, (cats == c).sum()) for c in set(cats[valid])),
 z = np.load(CACHE / "emb_base_c_test.npz")
 V = {"A": np.load(CV2 / "emb_prod_a.f16.npy")[idx], "C_base": z["emb"], "S": np.load(CV2 / "emb_0.6b_s_instr.f16.npy")[idx],
      "Student": np.load(CV2 / "distill_out/emb_student_0.6B_c_1024.f16.npy")[idx]}
-fig, axes = plt.subplots(1, 4, figsize=(12, 3.4))
-for ax, n in zip(axes, NAMES):
+fig, axes = plt.subplots(2, 2, figsize=(8, 7.2))
+for ax, n in zip(axes.flat, NAMES):
     f = CACHE / f"umap2d_{n}.npy"
     if f.exists():
         P = np.load(f)
@@ -114,14 +114,14 @@ for ax, n in zip(axes, NAMES):
     for c, col in zip(top3, CAT_COLORS):
         m = cats == c
         ax.scatter(P[m, 0], P[m, 1], s=2.5, c=col, lw=0, rasterized=True)
-    ax.set_title(LABEL[n].replace("\n", " "), color=INK, fontsize=9, loc="left")
+    ax.set_title(LABEL[n].replace("\n", " "), color=INK, fontsize=12, loc="left")
     ax.set_xticks([]); ax.set_yticks([])
     for s in ax.spines.values():
         s.set_visible(False)
-handles = [plt.Line2D([], [], marker="o", ls="", ms=6, color=col, label=c.capitalize()) for c, col in zip(top3, CAT_COLORS)]
+handles = [plt.Line2D([], [], marker="o", ls="", ms=6, color=col, label=c.title().replace(" And ", " & ")) for c, col in zip(top3, CAT_COLORS)]
 handles.append(plt.Line2D([], [], marker="o", ls="", ms=6, color=GREY, label="Інші категорії"))
-fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=8)
-fig.tight_layout(rect=(0, 0.08, 1, 1))
+fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, fontsize=11)
+fig.tight_layout(rect=(0, 0.09, 1, 1))
 fig.savefig(FIG / "fig_ec_2_umap.png", dpi=300)
 plt.close(fig)
 print("top3 categories", top3, [(cats == c).sum() for c in top3])

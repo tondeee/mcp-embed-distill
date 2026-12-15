@@ -4,9 +4,9 @@
 
 Модель-учень (Qwen3-Embedding-0.6B + LoRA) будує з сирого документа застосунку (назва, опис, інструменти) вектор, близький до вектора його LLM-резюме (модель-вчитель: резюме Claude Haiku, закодоване базовою моделлю). Подання порівнюються за функціональною схожістю, кластеризацією та пошуком сервера за запитом на LiveMCPBench.
 
-## Результати
+## Результати (6 237 тестових застосунків)
 
-| | A: назва й опис | C: повний документ | S: резюме LLM | Учень |
+| | A: назва й опис | C: документ з інструментами | S: LLM-резюме | Учень |
 |---|---|---|---|---|
 | Точність на трійках (462) | 0,708 | 0,751 | 0,807 | 0,810 |
 | F1 кластерів, k = 100 | 0,550 | 0,571 | 0,599 | 0,595 |
@@ -15,11 +15,16 @@
 
 Довірчі інтервали та всі метрики: `experiments/embed-compare/results.json`, `results_livemcpbench.json`, `experiments/embed-compare/README.md`.
 
+Обмеження:
+- кандидатів для трійок взято із сусідів у просторі S, тому трійки зміщені на користь S і учня; незалежна перевірка – LiveMCPBench;
+- контрольну точку учня (крок 389 з 1 558 запланованих) обрано на тих самих 462 трійках; одне навчання, одне зерно;
+- при k = 50 перевага учня над C у F1 кластерів зникає (0,572 проти 0,581).
+
 ## Структура
 
-- `experiments/clustering-v2/colab_distill/distill.py`: навчання моделі-учня (Colab, GPU T4, 55,6 хв).
+- `experiments/clustering-v2/colab_distill/distill.py`: навчання моделі-учня (Colab, GPU T4). Заплановано 2 епохи (1 558 кроків), зупинено після 778 кроків (~4 год), використано контрольну точку після 389 кроків.
 - `experiments/embed-compare/00_parity_student.py`: перевірка, що локальний адаптер відтворює вектори з Colab.
-- `experiments/embed-compare/01_embed_base_c.py`: вектори базової моделі для повного документа.
+- `experiments/embed-compare/01_embed_base_c.py`: вектори базової моделі для документа з інструментами.
 - `experiments/embed-compare/02_compare.py`: схожість, кластеризація, бутстреп.
 - `experiments/embed-compare/03_ci_and_figures.py`: довірчі інтервали F1 і рисунки (`figures/embed-compare/`).
 - `experiments/embed-compare/04_livemcpbench.py`: пошук сервера за запитом на LiveMCPBench.
@@ -32,4 +37,8 @@ pip install -r requirements.txt
 streamlit run experiments/embed-compare/mvp/app.py
 ```
 
-Зріз каталогу (`data/snapshot-2026-12-04/`), кеш векторів (`experiments/clustering-v2/cache/`) і ваги LoRA (`experiments/embed-compare/models/`) у репозиторій не входять.
+У репозиторій не входять дані, тому скрипти й прототип потребують:
+- `data/snapshot-2026-12-04/app_families.jsonl`: зріз каталогу (31 185 застосунків);
+- `experiments/clustering-v2/cache/`: `ids.txt`, `split_is_test.npy`, вектори `emb_prod_a.f16.npy`, `emb_0.6b_s_instr.f16.npy`, `distill_out/emb_student_0.6B_c_1024.f16.npy`, трійки `triplets_eval.jsonl`, кластери `k100_assign.json`, `k100_final_cats.json`;
+- `experiments/embed-compare/models/student_0.6B_c_1024/`: ваги LoRA;
+- `experiments/embed-compare/external/livemcpbench/`: `tools.json`, `tasks.json` з репозиторію LiveMCPBench (Apache-2.0).

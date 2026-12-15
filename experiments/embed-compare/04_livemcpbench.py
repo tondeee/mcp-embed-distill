@@ -3,7 +3,7 @@
 
 Server docs use the clustering-v2 templates: A = Name + Description; C = A + "Tools:" + "- name: description".
 Four document vectors, all Qwen3-Embedding-0.6B (local MPS fp16, max_len 1024, last-token pooling):
-  A        name + description, no instruction (as production)
+  A        name + description, no instruction (baseline catalog vector)
   C_base   INSTR + C, untrained
   S        INSTR + summary_text(LLM summary of C), summary prompt/model = teacher (clustering-v2 summary_v1, Haiku 5.5)
   Student  INSTR + C, with the distilled LoRA adapter

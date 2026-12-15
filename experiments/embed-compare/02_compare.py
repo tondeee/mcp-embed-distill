@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """Compare four document vectors on the test split (6 237 apps the student never trained on):
 
-  A        production vector: Name + Description, Qwen3-Embedding-0.6B (Workers AI), no instruction
+  A        baseline catalog vector: Name + Description, Qwen3-Embedding-0.6B, no instruction
   C_base   raw full document (name + description + tools), Qwen3-Embedding-0.6B, no training
   S        Haiku summary, Qwen3-Embedding-0.6B (teacher)
   Student  raw full document, Qwen3-Embedding-0.6B + LoRA distilled into the S space
 
 Similarity: triplet accuracy and pair ROC-AUC on the 462 Opus-judged eval triplets, paired bootstrap CIs.
-Clustering (fixed in advance, clustering-v2 PROTOCOL §2): UMAP 20d cosine, n_neighbors 15, min_dist 0 ->
+Clustering (fixed before the comparison): UMAP 20d cosine, n_neighbors 15, min_dist 0 ->
 KMeans n_init 20 -> spherical refine in the full space; k = 100 (thesis Q29) and k = 50; seeds 42..46.
 Cluster metrics: pairwise precision/recall/F1 on the judged pairs, NMI with the platform category,
 stability (mean ARI between seeds), silhouette (cosine, full space), largest cluster share.

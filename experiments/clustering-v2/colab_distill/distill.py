@@ -3,7 +3,7 @@
 
 
 Student : Qwen3-Embedding-{MODEL} + LoRA (r=32, all linear layers), input = INSTR + raw doc (FIELD=c: name+description+tools).
-Teacher : fixed vectors of the Haiku summary (TEACHER file, default target_S.f16.npy = Qwen3-0.6B, the production space).
+Teacher : fixed vectors of the Haiku summary (TEACHER file, default target_S.f16.npy = Qwen3-0.6B base model space).
 Loss    : (1 - cos(s_i, t_i))
           + KL( softmax(t_i·Bank/τ) || softmax(s_i·Bank/τ) )   Bank = all train-split teacher vectors (soft targets, so
                                                                  near-competitors are NOT pushed apart)

@@ -3,10 +3,10 @@
 
 Вкладки:
   Пошук за запитом   запит користувача -> топ-10 застосунків каталогу (31 185) для вибраного подання (A / S / Учень)
-  Новий застосунок   назва + опис + інструменти -> вектор учня без виклику LLM -> схожі застосунки і категорія
+  Новий застосунок   назва + опис + інструменти -> вектор учня без виклику LLM -> схожі застосунки і найближча група каталогу
   Оцінювання         таблиці й рисунки з experiments/embed-compare (results*.json, figures/embed-compare)
 
-Запуск: experiments/data-prep/.venv/bin/streamlit run experiments/embed-compare/mvp/app.py
+Запуск: streamlit run experiments/embed-compare/mvp/app.py
 """
 import io, json
 from pathlib import Path
@@ -22,9 +22,9 @@ FIG = ROOT / "figures/embed-compare"
 ADAPTER = EC / "models/student_0.6B_c_1024"
 INSTR = "Instruct: Identify the main function and domain of this MCP app\nQuery:"
 QINSTR = "Instruct: Given a user task, retrieve the MCP server whose tools can perform it\nQuery:"
-VEC = {"Учень (сирий документ + LoRA)": "distill_out/emb_student_0.6B_c_1024.f16.npy",
-       "S: резюме LLM": "emb_0.6b_s_instr.f16.npy",
-       "A: назва + опис (базове)": "emb_prod_a.f16.npy"}
+VEC = {"Учень": "distill_out/emb_student_0.6B_c_1024.f16.npy",
+       "S: LLM-резюме": "emb_0.6b_s_instr.f16.npy",
+       "A: назва й опис": "emb_prod_a.f16.npy"}
 
 st.set_page_config(page_title="Пошук і групування MCP-застосунків", layout="wide")
 
@@ -57,8 +57,10 @@ def encoders():
     from peft import PeftModel
     from sentence_transformers import SentenceTransformer
 
+    DEV = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+
     def load(lora):
-        m = SentenceTransformer("Qwen/Qwen3-Embedding-0.6B", device="mps", model_kwargs={"torch_dtype": torch.float16})
+        m = SentenceTransformer("Qwen/Qwen3-Embedding-0.6B", device=DEV, model_kwargs={"torch_dtype": torch.float16})
         m.max_seq_length = 1024
         m.tokenizer.padding_side = "left"
         if lora:
@@ -75,8 +77,9 @@ def top(X, q, k=10):
 
 def show(df, idx, sc):
     out = df.iloc[idx][["name", "category", "description"]].copy()
-    out.insert(0, "схожість", np.round(sc, 3))
-    out["description"] = out["description"].str.slice(0, 160)
+    out.columns = ["назва", "група каталогу", "опис"]
+    out.insert(0, "схожість", [f"{x:.3f}".replace(".", ",") for x in sc])
+    out["опис"] = out["опис"].str.slice(0, 160)
     st.dataframe(out, hide_index=True, width="stretch")
 
 
@@ -103,12 +106,12 @@ with t2:
         lines = [f"- {x.strip()}" for x in tl.split("\n") if x.strip()]
         doc = "\n".join([f"Name: {name}\nDescription: {desc}"] + (["Tools:"] + lines if lines else []))
         v = stud.encode([INSTR + doc], normalize_embeddings=True)[0]
-        X = vectors(VEC["Учень (сирий документ + LoRA)"])
+        X = vectors(VEC["Учень"])
         cs = [c for c in np.unique(lab) if c != 0]
         C = np.stack([X[lab == c].mean(0) for c in cs])
         C /= np.linalg.norm(C, axis=1, keepdims=True)
         c = cs[int(np.argmax(C @ v))]
-        st.markdown(f"**Категорія (найближчий центроїд):** {df[lab == c].iloc[0]['category']}")
+        st.markdown(f"**Група каталогу (найближчий центроїд у просторі учня):** {df[lab == c].iloc[0]['category']}")
         i, s = top(X, v)
         show(df, i, s)
 
@@ -116,13 +119,18 @@ with t3:
     r1 = json.load(open(EC / "results.json"))
     r2 = json.load(open(EC / "results_livemcpbench.json"))
     names = ["A", "C_base", "S", "Student"]
+    LBL = {"A": "A: назва й опис", "C_base": "C: документ з інструментами", "S": "S: LLM-резюме", "Student": "Учень"}
+    idx = [LBL[n] for n in names]
+    fmt = lambda x: f"{x:.3f}".replace(".", ",")
     st.subheader("Схожість і кластеризація (6 237 застосунків, 462 трійки)")
     st.dataframe(pd.DataFrame({
         "точність на трійках": [r1["similarity"][n]["triplet_acc"] for n in names],
         "ROC-AUC на парах": [r1["similarity"][n]["pair_roc_auc"] for n in names],
         "F1 кластерів, k=100": [r1["clustering"][f"{n}_k100"]["pair_f1"][0] for n in names],
-        "NMI з категоріями": [r1["clustering"][f"{n}_k100"]["nmi_category"][0] for n in names]}, index=names))
+        "NMI з категоріями": [r1["clustering"][f"{n}_k100"]["nmi_category"][0] for n in names]}, index=idx).style.format(fmt))
     st.subheader("Пошук сервера за запитом, LiveMCPBench (94 задачі)")
-    st.dataframe(pd.DataFrame({f"{p}: {m}": [r2[p][n][m][0] for n in names] for p in ("closed", "open") for m in ("recall@5", "mrr", "ndcg@10")}, index=names))
+    SET = {"closed": "70 серверів", "open": "+ 6 237 застосунків"}
+    MET = {"recall@5": "Recall@5", "mrr": "MRR"}
+    st.dataframe(pd.DataFrame({f"{SET[p]}: {MET[m]}": [r2[p][n][m][0] for n in names] for p in SET for m in MET}, index=idx).style.format(fmt))
     for f in ("fig_ec_1_metrics.png", "fig_ec_2_umap.png", "fig_ec_3_agreement.png"):
         st.image(str(FIG / f), width="stretch")
