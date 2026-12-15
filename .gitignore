@@ -1,0 +1,7 @@
+data/
+experiments/embed-compare/cache/
+experiments/embed-compare/models/
+experiments/embed-compare/external/
+experiments/clustering-v2/cache/
+__pycache__/
+.DS_Store
