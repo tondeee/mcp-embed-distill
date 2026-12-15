@@ -131,6 +131,9 @@ with t3:
     st.subheader("Пошук сервера за запитом, LiveMCPBench (94 задачі)")
     SET = {"closed": "70 серверів", "open": "+ 6 237 застосунків"}
     MET = {"recall@5": "Recall@5", "mrr": "MRR"}
-    st.dataframe(pd.DataFrame({f"{SET[p]}: {MET[m]}": [r2[p][n][m][0] for n in names] for p in SET for m in MET}, index=idx).style.format(fmt))
+    r3 = json.load(open(EC / "results_extra.json"))["livemcpbench"]
+    BASE = {"BM25_A": "BM25 на A", "BM25_C": "BM25 на C", "Ridge": "A→S лінійне"}
+    rows = {f"{SET[p]}: {MET[m]}": [r3[p][b][m][0] for b in BASE] + [r2[p][n][m][0] for n in names] for p in SET for m in MET}
+    st.dataframe(pd.DataFrame(rows, index=list(BASE.values()) + idx).style.format(fmt))
     for f in ("fig_ec_1_metrics.png", "fig_ec_2_umap.png", "fig_ec_3_agreement.png"):
         st.image(str(FIG / f), width="stretch")

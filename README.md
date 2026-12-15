@@ -13,10 +13,12 @@
 | LiveMCPBench Recall@5, 70 серверів | 0,670 | 0,695 | 0,736 | 0,739 |
 | LiveMCPBench Recall@5, 70 + 6 237 застосунків | 0,232 | 0,296 | 0,426 | 0,397 |
 
-Довірчі інтервали та всі метрики: `experiments/embed-compare/results.json`, `results_livemcpbench.json`, `experiments/embed-compare/README.md`.
+Базові лінії на LiveMCPBench (Recall@5, 70 серверів / 70 + 6 237): BM25 на документі C 0,644 / 0,236, лінійне відображення A→S (гребенева регресія) 0,679 / 0,275. У відкритому наборі учень кращий за A на 16,5 в. п. (95% ДІ [10,1; 23,4]), за BM25 на 16,1 в. п. ([5,1; 26,2]) і зберігає 85% виграшу S над A без виклику LLM. Обробка нового застосунку: 0,46 с на Apple M4.
+
+Довірчі інтервали та всі метрики: `experiments/embed-compare/results.json`, `results_livemcpbench.json`, `results_extra.json`, `experiments/embed-compare/README.md`.
 
 Обмеження:
-- кандидатів для трійок взято із сусідів у просторі S, тому трійки зміщені на користь S і учня; незалежна перевірка – LiveMCPBench;
+- кандидатів для трійок взято із сусідів у просторі S, тому трійки зміщені на користь S і учня: на 89 трійках, де Opus не погодився з S, учень має 0,393, а A 0,551; незалежна перевірка – LiveMCPBench;
 - контрольну точку учня (крок 389 з 1 558 запланованих) обрано на тих самих 462 трійках; одне навчання, одне зерно;
 - при k = 50 перевага учня над C у F1 кластерів зникає (0,572 проти 0,581).
 
@@ -28,6 +30,7 @@
 - `experiments/embed-compare/02_compare.py`: схожість, кластеризація, бутстреп.
 - `experiments/embed-compare/03_ci_and_figures.py`: довірчі інтервали F1 і рисунки (`figures/embed-compare/`).
 - `experiments/embed-compare/04_livemcpbench.py`: пошук сервера за запитом на LiveMCPBench.
+- `experiments/embed-compare/06_baselines_errors.py`: BM25, лінійне відображення A→S, розбиття трійок, розбір задач, частка обрізаних документів і час обробки (`results_extra.json`).
 - `experiments/embed-compare/mvp/app.py`: прототип на Streamlit (пошук за запитом, новий застосунок, оцінювання). Скріншоти: `docs/screens/`.
 
 ## Запуск

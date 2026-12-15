@@ -32,3 +32,16 @@ Pair F1 k=100, paired bootstrap over triplets (F1 averaged over 5 seeds, partiti
 | open (70 + 6 237) | 0.232 | 0.296 | 0.426 | 0.397 | 0.411 |
 
 Open pool, paired diffs Recall@5 [95% CI]: Student − C_base +0.101 [0.021; 0.181]; S − C_base +0.129 [0.053; 0.209]; Student − S −0.028 [−0.073; 0.012]; Student − A +0.165 [0.101; 0.234]. Closed pool: Student − C_base +0.044 [0.002; 0.098]; Student − A +0.069 [0.005; 0.135]; Student − S +0.004 [−0.027; 0.032].
+
+## Baselines and error analysis (`06_baselines_errors.py`, `results_extra.json`)
+
+Cached vectors only; embedding metrics are recomputed and checked against `results_livemcpbench.json` first.
+
+| Recall@5 | BM25 on A | BM25 on C | Ridge A→S |
+|---|---|---|---|
+| closed (70) | 0.394 | 0.644 | 0.679 |
+| open (70 + 6 237) | 0.108 | 0.236 | 0.275 |
+
+BM25: k1 = 1.2, b = 0.75, tokens `[a-z0-9]+`. Ridge: lambda = 0.1 chosen on a 10% train holdout by mean cosine to S (test cosine 0.932). Paired diffs Recall@5 [95% CI]: Student − BM25_C +0.096 [0.019; 0.177] closed, +0.161 [0.051; 0.262] open; Student − Ridge +0.122 [0.064; 0.186] open.
+
+Triplets split by Opus choice: nearer-in-S candidate chosen (373): A 0.745, C 0.858, S 1.000, Student 0.909; farther-in-S chosen (89): A 0.551, C 0.303, S 0.000, Student 0.393. Open pool per task, Student vs A: 23 wins, 2 losses, 69 ties. Documents C longer than 1 024 Qwen3 tokens: 32.2% (median 555). Student encoding on Apple M4 (MPS, fp16): 0.33 s/doc in batches of 8, 0.46 s for one document.

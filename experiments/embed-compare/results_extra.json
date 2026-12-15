@@ -1,0 +1,470 @@
+{
+ "livemcpbench": {
+  "closed": {
+   "BM25_A": {
+    "recall@5": [
+     0.394,
+     0.314,
+     0.475
+    ],
+    "hit@5": [
+     0.553,
+     0.457,
+     0.649
+    ],
+    "mrr": [
+     0.435,
+     0.353,
+     0.527
+    ],
+    "ndcg@10": [
+     0.381,
+     0.309,
+     0.46
+    ]
+   },
+   "BM25_C": {
+    "recall@5": [
+     0.644,
+     0.56,
+     0.723
+    ],
+    "hit@5": [
+     0.766,
+     0.681,
+     0.851
+    ],
+    "mrr": [
+     0.601,
+     0.527,
+     0.681
+    ],
+    "ndcg@10": [
+     0.587,
+     0.516,
+     0.658
+    ]
+   },
+   "Ridge": {
+    "recall@5": [
+     0.679,
+     0.605,
+     0.75
+    ],
+    "hit@5": [
+     0.872,
+     0.809,
+     0.936
+    ],
+    "mrr": [
+     0.699,
+     0.624,
+     0.771
+    ],
+    "ndcg@10": [
+     0.655,
+     0.591,
+     0.716
+    ]
+   },
+   "paired_diff": {
+    "Student-BM25_C": {
+     "recall@5": [
+      0.096,
+      0.019,
+      0.177
+     ],
+     "mrr": [
+      0.162,
+      0.074,
+      0.243
+     ]
+    },
+    "BM25_C-A": {
+     "recall@5": [
+      -0.027,
+      -0.101,
+      0.046
+     ],
+     "mrr": [
+      -0.058,
+      -0.145,
+      0.042
+     ]
+    },
+    "S-BM25_C": {
+     "recall@5": [
+      0.092,
+      0.009,
+      0.177
+     ],
+     "mrr": [
+      0.186,
+      0.095,
+      0.271
+     ]
+    },
+    "Student-Ridge": {
+     "recall@5": [
+      0.06,
+      0.016,
+      0.11
+     ],
+     "mrr": [
+      0.063,
+      0.025,
+      0.103
+     ]
+    }
+   }
+  },
+  "open": {
+   "BM25_A": {
+    "recall@5": [
+     0.108,
+     0.059,
+     0.167
+    ],
+    "hit@5": [
+     0.16,
+     0.085,
+     0.234
+    ],
+    "mrr": [
+     0.11,
+     0.062,
+     0.17
+    ],
+    "ndcg@10": [
+     0.094,
+     0.051,
+     0.148
+    ]
+   },
+   "BM25_C": {
+    "recall@5": [
+     0.236,
+     0.167,
+     0.316
+    ],
+    "hit@5": [
+     0.309,
+     0.223,
+     0.404
+    ],
+    "mrr": [
+     0.228,
+     0.156,
+     0.305
+    ],
+    "ndcg@10": [
+     0.206,
+     0.143,
+     0.279
+    ]
+   },
+   "Ridge": {
+    "recall@5": [
+     0.275,
+     0.197,
+     0.356
+    ],
+    "hit@5": [
+     0.362,
+     0.266,
+     0.457
+    ],
+    "mrr": [
+     0.263,
+     0.196,
+     0.335
+    ],
+    "ndcg@10": [
+     0.258,
+     0.193,
+     0.328
+    ]
+   },
+   "paired_diff": {
+    "Student-BM25_C": {
+     "recall@5": [
+      0.161,
+      0.051,
+      0.262
+     ],
+     "mrr": [
+      0.167,
+      0.07,
+      0.256
+     ]
+    },
+    "BM25_C-A": {
+     "recall@5": [
+      0.004,
+      -0.096,
+      0.108
+     ],
+     "mrr": [
+      -0.009,
+      -0.098,
+      0.089
+     ]
+    },
+    "S-BM25_C": {
+     "recall@5": [
+      0.19,
+      0.076,
+      0.294
+     ],
+     "mrr": [
+      0.206,
+      0.102,
+      0.305
+     ]
+    },
+    "Student-Ridge": {
+     "recall@5": [
+      0.122,
+      0.064,
+      0.186
+     ],
+     "mrr": [
+      0.132,
+      0.08,
+      0.189
+     ]
+    }
+   }
+  }
+ },
+ "notes": "BM25 k1=1.2 b=0.75; ridge lambda chosen on 10% train holdout",
+ "ridge": {
+  "lambda_holdout_cos": {
+   "0.1": 0.931,
+   "1.0": 0.93,
+   "10.0": 0.921,
+   "100.0": 0.885
+  },
+  "lambda": 0.1,
+  "cos_to_S_test": 0.932
+ },
+ "triplets": {
+  "n": 462,
+  "acc_all": {
+   "A": 0.708,
+   "C_base": 0.751,
+   "S": 0.807,
+   "Student": 0.81,
+   "Ridge": 0.762
+  },
+  "near": {
+   "n": 373,
+   "A": 0.745,
+   "C_base": 0.858,
+   "S": 1.0,
+   "Student": 0.909,
+   "Ridge": 0.836
+  },
+  "far": {
+   "n": 89,
+   "A": 0.551,
+   "C_base": 0.303,
+   "S": 0.0,
+   "Student": 0.393,
+   "Ridge": 0.449
+  }
+ },
+ "per_task": {
+  "closed": {
+   "Student_vs_A": {
+    "win": 15,
+    "loss": 8,
+    "tie": 71
+   },
+   "Student_vs_C_base": {
+    "win": 8,
+    "loss": 4,
+    "tie": 82
+   },
+   "Student_vs_BM25_C": {
+    "win": 18,
+    "loss": 11,
+    "tie": 65
+   }
+  },
+  "open": {
+   "Student_vs_A": {
+    "win": 23,
+    "loss": 2,
+    "tie": 69
+   },
+   "Student_vs_C_base": {
+    "win": 17,
+    "loss": 4,
+    "tie": 73
+   },
+   "Student_vs_BM25_C": {
+    "win": 34,
+    "loss": 13,
+    "tie": 47
+   }
+  }
+ },
+ "examples_open_student_vs_A": [
+  {
+   "task": "My goal is to reach Radiant in Valorant, what should I focus on to improve and start climbing?",
+   "diff_recall@5": 1.0,
+   "gold": [
+    "OP.GG MCP Server"
+   ],
+   "student_top3": [
+    "catalog:Talent Anvil",
+    "catalog:RoyaleTools",
+    "catalog:TrackDIFF"
+   ],
+   "A_top3": [
+    "catalog:TrackDIFF",
+    "catalog:RaidPilot",
+    "catalog:Talent Anvil"
+   ]
+  },
+  {
+   "task": "Show me today's trending topics in the gaming world across all platforms.",
+   "diff_recall@5": 1.0,
+   "gold": [
+    "Trends Hub"
+   ],
+   "student_top3": [
+    "Trends Hub",
+    "catalog:CreateWith",
+    "catalog:OpenChase"
+   ],
+   "A_top3": [
+    "catalog:OpenChase",
+    "catalog:Aria",
+    "mcp-github-trending MCP Server"
+   ]
+  },
+  {
+   "task": "What are the 八字 of a boy born on August 8, 2008 at 11:00 am?",
+   "diff_recall@5": 1.0,
+   "gold": [
+    "Bazi MCP (八字 MCP) by Cantian AI"
+   ],
+   "student_top3": [
+    "Bazi MCP (八字 MCP) by Cantian AI",
+    "catalog:Xiaodao",
+    "catalog:时机智算"
+   ],
+   "A_top3": [
+    "catalog:时机智算",
+    "catalog:별자리 운세박사",
+    "catalog:Horosa 星阙"
+   ]
+  },
+  {
+   "task": "draw cowboy using canvas ",
+   "diff_recall@5": 1.0,
+   "gold": [
+    "Drawing MCP Server"
+   ],
+   "student_top3": [
+    "Drawing MCP Server",
+    "catalog:Pixel Art Generator",
+    "catalog:Excalidraw"
+   ],
+   "A_top3": [
+    "catalog:Line Art",
+    "catalog:Character Art",
+    "catalog:Pixel Art Generator"
+   ]
+  },
+  {
+   "task": "Generate a deep report of bitcoin and save it in /root/markdown/bitcoin.md",
+   "diff_recall@5": -0.5,
+   "gold": [
+    "Desktop Commander MCP",
+    "Filesystem MCP Server",
+    "Web3 Research MCP"
+   ],
+   "student_top3": [
+    "Deepwiki MCP Server",
+    "Mindmap MCP Server",
+    "catalog:Phantom Agent"
+   ],
+   "A_top3": [
+    "catalog:OZ Docs",
+    "Web3 Research MCP",
+    "Deepwiki MCP Server"
+   ]
+  },
+  {
+   "task": "Run a full reconnaissance on www.baidu.com. Give me a markdown report on /root/markdown/baidu_report.md with whois information and sitemap.",
+   "diff_recall@5": -0.333,
+   "gold": [
+    "Desktop Commander MCP",
+    "Filesystem MCP Server",
+    "Sitemap MCP Server",
+    "Whois MCP"
+   ],
+   "student_top3": [
+    "catalog:Website Launches",
+    "catalog:SiteLens",
+    "catalog:meraGEO AI Visibility"
+   ],
+   "A_top3": [
+    "Sitemap MCP Server",
+    "catalog:Prerender Buddy",
+    "catalog:AlchemyAgent"
+   ]
+  },
+  {
+   "task": "Generate a well-formatted PDF report titled wechat_reading_report.pdf in /root/pdf, summarizing current WeChat Reading trends and including a word cloud.",
+   "diff_recall@5": 0.0,
+   "gold": [
+    "MCP Server Chart",
+    "Office-Word-MCP-Server",
+    "Trends Hub"
+   ],
+   "student_top3": [
+    "catalog:PDFHost",
+    "catalog:Document Tools",
+    "catalog:FeatPaper"
+   ],
+   "A_top3": [
+    "catalog:Pawapo ai",
+    "catalog:FeatPaper",
+    "catalog:Document Tools"
+   ]
+  },
+  {
+   "task": "Please perform a comprehensive analysis of the audio file located at /root/music/mixkit-retro-game-emergency-alarm-1000.wav. The analysis should include beat tracking, MFCC extraction, and chroma CQT calculation. Upon co",
+   "diff_recall@5": 0.0,
+   "gold": [
+    "MCP Music Analysis"
+   ],
+   "student_top3": [
+    "MCP Music Analysis",
+    "catalog:WaveLocus",
+    "catalog:Slowed and Reverb Generator"
+   ],
+   "A_top3": [
+    "MCP Music Analysis",
+    "catalog:WaveLocus",
+    "catalog:M4A to MP3 for Recordings"
+   ]
+  }
+ ],
+ "c_tokens": {
+  "n": 31185,
+  "median": 555,
+  "over_1024": 10027,
+  "share_over_1024": 0.322
+ },
+ "timing": {
+  "device": "mps",
+  "n_docs": 200,
+  "sec_per_doc_batch8": 0.329,
+  "sec_single_doc": 0.461
+ }
+}
